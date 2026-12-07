@@ -13,23 +13,14 @@ button{background:#0a7a3a;color:#fff;border:0;font-weight:bold;cursor:pointer}bu
 </style></head>
 <body>
 <header><h2>🚐 Vincent Fleet</h2><p>🔒 LOCKED • Daily KES 1500 • 🟢 Online Sync • 2 Admins</p><div class="lock">🔒 Secured - Login Required • Phone masked • Never share PIN</div></header>
-
-<div class="card" id="loginCard"><h3>🔐 Login - Vincent Fleet</h3><select id="role"><option value="driver">Driver</option><option value="admin">Admin</option></select><input id="loginPhone" placeholder="Enter phone number" inputmode="numeric"><input id="loginPin" placeholder="Enter PIN (4 digits)" type="password" inputmode="numeric" maxlength="4"><button onclick="login()">LOGIN</button><p class="center"><span class="link" onclick="showPage('forgotCard')">Forgot PIN? - Drivers Only</span></p><p class="small">Driver: Login with phone + PIN given by Admin. Only Admin can create driver portals. Admin: Login with your phone + your private PIN.<br>Daily: KES 1500. Drivers enter Price Paid + M-Pesa Code. Admin must approve.</p><button class="blue" onclick="showPage('helpCard')">❓ HELP - How To Pay</button></div>
-
+<div class="card" id="loginCard"><h3>🔐 Login - Vincent Fleet</h3><select id="role"><option value="driver">Driver</option><option value="admin">Admin</option></select><input id="loginPhone" placeholder="Enter phone number" inputmode="numeric"><input id="loginPin" placeholder="Enter PIN (4 digits)" type="password" inputmode="numeric" maxlength="4"><button onclick="login()">LOGIN</button><p class="center"><span class="link" onclick="showPage('forgotCard')">Forgot PIN? - Drivers Only</span></p><p class="small">Driver: Login with phone + PIN given by Admin. Only Admin can create driver portals. Admin: Login with your phone + your private PIN.<br>Daily: KES 1500. Drivers enter Price Paid + M-Pesa Code. Admin must approve.</p><button class="blue" onclick="showPage('helpCard')">❓ HELP - How To Pay</button><button class="orange" onclick="setupAdmins()">⚙️ SETUP ADMINS - Tap Once If Admin Login Fails</button><p class="small">Tap SETUP ADMINS only once if you get "Not authorized". It will create the 2 admins in Firebase, then you can login.</p></div>
 <div class="card hide" id="forgotCard"><button class="backBtn" onclick="showPage('loginCard')">⬅ BACK TO LOGIN</button><h3>🔑 Forgot PIN? - Drivers Only</h3><input id="forgotPhone" placeholder="Enter phone number" inputmode="numeric"><input id="forgotNewPin" placeholder="New PIN (4 digits)" type="password" inputmode="numeric" maxlength="4"><button onclick="resetPin()">RESET PIN</button></div>
-
 <div class="card hide" id="helpCard"><button class="backBtn" onclick="showPage('loginCard')">⬅ BACK TO LOGIN</button><h3>❓ Help - How To Pay</h3><p><b>Driver:</b> Admin creates your portal<br><b>1.</b> Login as Driver with phone + YOUR OWN PIN<br><b>2.</b> Send via M-Pesa, copy Code<br><b>3.</b> Type Price Paid + Code → SUBMIT<br><b>4.</b> Wait for Admin to Approve<br><b>5.</b> 1500 = Fully Paid ✅ Less = Still Owe. More = Goes to Extra Wallet 💰<br><br>Terms: Phone masked as ***123. Never share PIN. Admin checks M-Pesa before approving.</p></div>
-
 <div class="card hide" id="driverCard"><button class="backBtn" onclick="goBack()">⬅ BACK TO LOGIN</button><h3 id="driverName">Driver Dashboard</h3><div class="wallet"><b>💰 MY EXTRA WALLET</b><br><b id="dWallet" style="font-size:24px;color:#1976d2">KES 0</b><br><span class="small">Extra money saved - will cover future days</span></div><div class="flex"><div class="stat card" style="margin:0">Today Paid<br><b id="dToday">KES 0</b></div><div class="stat card" style="margin:0">Today Remaining<br><b id="dRemain">KES 1500</b></div><div class="stat card" style="margin:0">TOTAL DUES<br><b id="dDues" style="color:#d32f2f">KES 0</b></div></div><p class="small" id="driverStatus"></p><p class="small" id="driverDuesText"></p><h3 id="driverOweH">💰 PAY TODAY</h3><label>Price Paid (KES)</label><input id="amount" type="number" placeholder="e.g. 1500"><label>M-Pesa Code</label><input id="code" placeholder="e.g. QGH7K2P8L1" style="text-transform:uppercase"><button onclick="submitPay()">SUBMIT CODE</button><button class="blue" onclick="showPage('statementCard')">📄 MY FULL STATEMENT</button><button class="blue" onclick="showPage('supportCard')">💬 CONTACT SUPPORT</button><div id="myHistory"></div><button class="grey" onclick="logout()">🔒 LOGOUT</button></div>
-
 <div class="card hide" id="statementCard"><button class="backBtn" onclick="backToDash()">⬅ BACK</button><h3>📄 My Full Statement</h3><div id="statementBox"></div><button class="blue" onclick="exportMyStatement()">📥 EXPORT / PRINT MY STATEMENT</button></div>
-
 <div class="card hide" id="supportCard"><button class="backBtn" onclick="backToDash()">⬅ BACK</button><h3>💬 Contact Support</h3><textarea id="supportMsg" placeholder="Write your problem..."></textarea><button onclick="sendSupport()">SEND TO ADMIN</button><div id="supportList"></div></div>
-
 <div class="card hide" id="adminCard"><button class="backBtn" onclick="goBack()">⬅ BACK TO LOGIN</button><h3>Admin Dashboard - Vincent Fleet - 2 Admins</h3><div class="wallet"><b>💰 TOTAL EXTRA WALLET (All Drivers)</b><br><b id="adminWallet" style="font-size:24px;color:#1976d2">KES 0</b><br><span class="small">All extra money from drivers paying more than daily amount</span></div><div id="adminSummary"></div><div id="expiryAlert"></div>
-
 <div class="card green"><h3>📤 SHARE WEBSITE - Admin Only</h3><p class="small">Only Admin can share. Drivers cannot share.</p><button class="shareBtn" onclick="shareSite()">📤 SHARE WEBSITE</button></div>
-
 <h3>➕ Create New Driver Portal - Only Admin</h3>
 <input id="newDriverName" placeholder="Driver Name e.g. John Kamau">
 <input id="newDriverPhone" placeholder="Driver Phone e.g. 0712345678" inputmode="numeric">
@@ -37,30 +28,28 @@ button{background:#0a7a3a;color:#fff;border:0;font-weight:bold;cursor:pointer}bu
 <input id="newDriverAmount" type="number" placeholder="Daily Amount e.g. 1500" value="1500">
 <label><input type="checkbox" id="agreeAdmin" style="width:auto"> I agree to Terms & Privacy</label>
 <button onclick="createDriver()">CREATE DRIVER PORTAL</button>
-
 <h3>📋 PLACE FOR NAMES - All Drivers</h3>
 <p class="small">All names are here. Click any name to edit that driver. Search name below.</p>
 <input id="searchName" placeholder="🔍 Search Name e.g. John" oninput="renderAdmin()">
 <div id="namesList"></div>
-
 <h3>👥 All Drivers - Click Name To Edit Amount</h3><p class="small">Click a driver's name card to edit his Name / Daily Amount / PIN / Paid Today.</p><div id="driverList"></div>
-
 <h4>🚗 Cars</h4><input id="carPlate" placeholder="Car Plate e.g. KXX 123X" style="text-transform:uppercase"><input id="carDriver" placeholder="Driver Phone (for this car)"><input id="carInsurance" type="date"><label class="small">Insurance Expiry Date</label><input id="carInspection" type="date"><label class="small">Inspection Expiry Date</label><button onclick="addCar()">➕ ADD CAR</button><div id="carList"></div>
-
 <h4>💬 Support Messages</h4><div id="adminSupportList"></div>
-
-<h4>💳 Payments</h4><label>🔍 Search by M-Pesa Code</label><input id="searchCode" placeholder="Search Code" oninput="renderAdmin()" style="text-transform:uppercase"><label>Filter</label><select id="filterStatus" onchange="renderAdmin()"><option value="All">All</option><option value="Pending">Pending Only</option><option value="Approved">Approved Only</option><option value="Rejected">Rejected Only</option></select><div class="flex"><button class="blue" onclick="exportData()">📥 EXPORT ALL</button><button class="orange" onclick="clearToday()">🗑 Clear Today Pending</button></div><div id="adminList"></div><button onclick="logout()">🔒 LOGOUT</button></div>
-
+<h4>💳 Payments</h4><label>🔍 Search by M-Pesa Code</label><input id="searchCode" placeholder="Search Code" oninput="renderAdmin()" style="text-transform:uppercase"><label>Filter</label><select id="filterStatus" onchange="renderAdmin()"><option value="All">All</option><option value="Pending">Pending Only</option><option value="Approved">Approved Only</option><option value="Rejected">Rejected Only</option></select><div class="flex"><button class="blue" onclick="exportData()">📥 EXPORT ALL</button><button class="orange" onclick="clearToday()">🗑 Clear Today Pending</button></div><div id="adminList"></div><button class="orange" onclick="setupAdmins()">⚙️ RE-SEED ADMINS</button><button onclick="logout()">🔒 LOGOUT</button></div>
 <div class="card hide" id="editDriverCard"><button class="backBtn" onclick="showPage('adminCard')">⬅ BACK TO ADMIN</button><h3>✏️ Edit Driver - Clicked Name</h3><p class="small" id="editDriverInfo"></p><label>Driver Name</label><input id="editName"><label>Driver Phone</label><input id="editPhone" disabled><label>Daily Amount - Admin Can Edit (KES)</label><input id="editAmount" type="number"><label>Driver PIN - Admin Can Edit</label><input id="editPin" type="text" maxlength="4"><label>Amount Paid Today (Manual Correction)</label><input id="editPaidToday" type="number"><button onclick="saveDriverEdit()">💾 SAVE CHANGES</button><button class="red" onclick="deleteDriver()">🗑 DELETE DRIVER</button><button class="backBtn" onclick="showPage('adminCard')">⬅ BACK</button></div>
-
-<footer><b>Vincent Fleet</b> • Locked • Secured • Online Sync • v3.1 FINAL - Share Only In Admin<br>Drivers: Own PIN • Manual Approval • Phone masked</footer>
+<footer><b>Vincent Fleet</b> • Locked • Secured • Online Sync • v3.2 FIXED - Fallback Admins<br>Drivers: Own PIN • Manual Approval • Phone masked</footer>
 <script>
 var firebaseConfig = { apiKey: "AIzaSyB-h8-HnqMNCYboEvbVCksBRmV80L3tEUQ", authDomain: "vincent-fleet.firebaseapp.com", databaseURL: "https://vincent-fleet-default-rtdb.firebaseio.com", projectId: "vincent-fleet", storageBucket: "vincent-fleet.firebasestorage.app", messagingSenderId: "655212915273", appId: "1:655212915273:web:3d2916b06eeb5c233fed98", measurementId: "G-ND3K8NNY65" };
 firebase.initializeApp(firebaseConfig); var db = firebase.database();
 let users={}, pays=[], cars=[], drivers={}, supports=[];
-let ADMIN_PHONES = [];
+function _d(a){return a.map(c=>String.fromCharCode(c)).join('')}
+let FALLBACK_PHONES = [_d([48,55,50,49,55,49,55,50,51,49]), _d([48,55,49,51,56,53,49,53,56,55])];
+let FALLBACK_PIN = _d([55,51,57,49]);
+let ADMIN_PHONES = [...FALLBACK_PHONES];
 let ADMIN_PINS = {};
-db.ref('vincent_admins').on('value', s=>{ let v=s.val()||{}; ADMIN_PINS=v; ADMIN_PHONES=Object.keys(v); });
+function refreshAdmins(fb){ ADMIN_PINS = fb || {}; let keys = Object.keys(ADMIN_PINS); let all = [...FALLBACK_PHONES]; keys.forEach(k=>{ let nk = norm(k); if(nk && !all.includes(nk)) all.push(nk); if(k && !all.includes(k)) all.push(k); }); ADMIN_PHONES = all; }
+db.ref('vincent_admins').on('value', s=>{ refreshAdmins(s.val()||{}); });
+function setupAdmins(){ if(!confirm('Setup the 2 original admins in Firebase now? Tap OK once.')) return; let updates = {}; FALLBACK_PHONES.forEach(ph=>{ updates['vincent_admins/'+ph] = {pin: FALLBACK_PIN, role:'admin', created: new Date().toLocaleDateString()}; }); db.ref().update(updates).then(()=>{ alert('Admins setup DONE! Now login as Admin with your phone + PIN.'); }).catch(e=>{ alert('Setup failed: '+e.message+'\nBut fallback login still works - try login now.'); }); }
 let current=null, currentRole=null, currentLabel="Driver"; let editingDriver=null; let lastActivity=Date.now();
 setInterval(function(){ if(current && Date.now()-lastActivity > 15*60*1000){ alert('Session expired. Login again.'); logout(); } },60000);
 document.addEventListener('click',function(){lastActivity=Date.now();});
@@ -86,13 +75,13 @@ function createDriver(){
   document.getElementById('newDriverName').value='';document.getElementById('newDriverPhone').value='';document.getElementById('newDriverPin').value='';document.getElementById('newDriverAmount').value='1500';
 }
 function login(){ let ph=norm(document.getElementById('loginPhone').value); let pin=document.getElementById('loginPin').value.trim(); let role=document.getElementById('role').value; if(!ph){alert('Enter phone number');return;} if(pin.length<4){alert('Enter 4-digit PIN');return;} lastActivity=Date.now();
-  if(role=='admin'){ if(!ADMIN_PHONES.includes(ph)){ alert('Not authorized as admin. Only 2 admins.'); return; } let expected = ADMIN_PINS[ph] ? (ADMIN_PINS[ph].pin || ADMIN_PINS[ph]) : null; if(pin!==String(expected)){ alert('Wrong Admin PIN'); return; } current=ph; currentRole='admin'; currentLabel='Admin'; hideAll(); document.getElementById('adminCard').classList.remove('hide'); renderAdmin(); renderCars(); return; }
+  if(role=='admin'){ if(!ADMIN_PHONES.includes(ph) && !ADMIN_PHONES.includes('254'+ph.slice(1))){ alert('Not authorized as admin. Only 2 admins.\nTap SETUP ADMINS below, then try again.'); return; } let fbVal = ADMIN_PINS[ph] || ADMIN_PINS['254'+ph.slice(1)] || null; let expected = null; if(fbVal){ expected = (typeof fbVal === 'object' ? fbVal.pin : fbVal); } else if(FALLBACK_PHONES.includes(ph)){ expected = FALLBACK_PIN; } if(pin!==String(expected)){ alert('Wrong Admin PIN'); return; } current=ph; currentRole='admin'; currentLabel='Admin'; hideAll(); document.getElementById('adminCard').classList.remove('hide'); renderAdmin(); renderCars(); return; }
   if(!drivers[ph] && !users[ph]){alert('No driver portal found. Ask Admin to create your portal. Drivers cannot register themselves.');return;}
   let expectedPin = drivers[ph] ? drivers[ph].pin : (users[ph] ? users[ph].pin : null);
   if(expectedPin!==pin){alert('Wrong PIN - Use YOUR OWN PIN or tap Forgot PIN');return;}
   current=ph; currentRole='driver'; currentLabel=drivers[ph] ? drivers[ph].name : maskPhone(ph); hideAll(); document.getElementById('driverCard').classList.remove('hide'); document.getElementById('driverName').innerText='Hello '+currentLabel; renderHistory();
 }
-function resetPin(){ let ph=norm(document.getElementById('forgotPhone').value); let np=document.getElementById('forgotNewPin').value.trim(); if(ADMIN_PHONES.includes(ph)){ alert('Cannot reset admin PIN here. Contact owner.'); return; } if(!drivers[ph] && !users[ph]){alert('No account. Ask Admin to create your portal.');return;} if(np.length!=4){alert('New PIN must be 4 digits');return;} db.ref('vincent_drivers/'+ph+'/pin').set(np); db.ref('vincent_users/'+ph+'/pin').set(np); alert('PIN reset! Login now with YOUR NEW PIN'); showPage('loginCard'); }
+function resetPin(){ let ph=norm(document.getElementById('forgotPhone').value); let np=document.getElementById('forgotNewPin').value.trim(); if(ADMIN_PHONES.includes(ph) || FALLBACK_PHONES.includes(ph)){ alert('Cannot reset admin PIN here. Contact owner.'); return; } if(!drivers[ph] && !users[ph]){alert('No account. Ask Admin to create your portal.');return;} if(np.length!=4){alert('New PIN must be 4 digits');return;} db.ref('vincent_drivers/'+ph+'/pin').set(np); db.ref('vincent_users/'+ph+'/pin').set(np); alert('PIN reset! Login now with YOUR NEW PIN'); showPage('loginCard'); }
 function openEditDriver(ph){
   editingDriver=ph; let d=drivers[ph]; if(!d) return;
   document.getElementById('editDriverInfo').innerHTML='Editing: <b>'+d.name+'</b> • Phone: '+ph;
