@@ -14,7 +14,7 @@ button{background:#0a7a3a;color:#fff;border:0;font-weight:bold;cursor:pointer}bu
 <body>
 <header><h2>🚐 Vincent Fleet</h2><p>🔒 LOCKED • Daily KES 1500 • 🟢 Online Sync • 2 Admins</p><div class="lock">🔒 Secured - Login Required • Phone masked • Never share PIN</div></header>
 
-<div class="card" id="loginCard"><h3>🔐 Login - Vincent Fleet</h3><select id="role"><option value="driver">Driver</option><option value="admin">Admin</option></select><input id="loginPhone" placeholder="Enter phone number" inputmode="numeric"><input id="loginPin" placeholder="Enter PIN (4 digits)" type="password" inputmode="numeric" maxlength="4"><button onclick="login()">LOGIN</button><p class="center"><span class="link" onclick="showPage('forgotCard')">Forgot PIN? - Drivers Only</span></p><p class="small">Driver: Login with phone + PIN given by Admin. Only Admin can create driver portals. Admin: Use your phone + PIN 7391.<br>Daily: KES 1500. Drivers enter Price Paid + M-Pesa Code. Admin must approve.</p><button class="blue" onclick="showPage('helpCard')">❓ HELP - How To Pay</button></div>
+<div class="card" id="loginCard"><h3>🔐 Login - Vincent Fleet</h3><select id="role"><option value="driver">Driver</option><option value="admin">Admin</option></select><input id="loginPhone" placeholder="Enter phone number" inputmode="numeric"><input id="loginPin" placeholder="Enter PIN (4 digits)" type="password" inputmode="numeric" maxlength="4"><button onclick="login()">LOGIN</button><p class="center"><span class="link" onclick="showPage('forgotCard')">Forgot PIN? - Drivers Only</span></p><p class="small">Driver: Login with phone + PIN given by Admin. Only Admin can create driver portals. Admin: Login with your phone + your private PIN.<br>Daily: KES 1500. Drivers enter Price Paid + M-Pesa Code. Admin must approve.</p><button class="blue" onclick="showPage('helpCard')">❓ HELP - How To Pay</button></div>
 
 <div class="card hide" id="forgotCard"><button class="backBtn" onclick="showPage('loginCard')">⬅ BACK TO LOGIN</button><h3>🔑 Forgot PIN? - Drivers Only</h3><input id="forgotPhone" placeholder="Enter phone number" inputmode="numeric"><input id="forgotNewPin" placeholder="New PIN (4 digits)" type="password" inputmode="numeric" maxlength="4"><button onclick="resetPin()">RESET PIN</button></div>
 
@@ -58,8 +58,10 @@ button{background:#0a7a3a;color:#fff;border:0;font-weight:bold;cursor:pointer}bu
 var firebaseConfig = { apiKey: "AIzaSyB-h8-HnqMNCYboEvbVCksBRmV80L3tEUQ", authDomain: "vincent-fleet.firebaseapp.com", databaseURL: "https://vincent-fleet-default-rtdb.firebaseio.com", projectId: "vincent-fleet", storageBucket: "vincent-fleet.firebasestorage.app", messagingSenderId: "655212915273", appId: "1:655212915273:web:3d2916b06eeb5c233fed98", measurementId: "G-ND3K8NNY65" };
 firebase.initializeApp(firebaseConfig); var db = firebase.database();
 let users={}, pays=[], cars=[], drivers={}, supports=[];
-let ADMIN_PHONES = ["0721717231","0713851587","254721717231","254713851587"];
-let ADMIN_PIN = "7391"; let current=null, currentRole=null, currentLabel="Driver"; let editingDriver=null; let lastActivity=Date.now();
+let ADMIN_PHONES = [];
+let ADMIN_PINS = {};
+db.ref('vincent_admins').on('value', s=>{ let v=s.val()||{}; ADMIN_PINS=v; ADMIN_PHONES=Object.keys(v); });
+let current=null, currentRole=null, currentLabel="Driver"; let editingDriver=null; let lastActivity=Date.now();
 setInterval(function(){ if(current && Date.now()-lastActivity > 15*60*1000){ alert('Session expired. Login again.'); logout(); } },60000);
 document.addEventListener('click',function(){lastActivity=Date.now();});
 db.ref('vincent_users').on('value', s=>{ users = s.val()||{}; if(currentRole=='admin') renderAdmin(); if(currentRole=='driver') renderHistory(); });
@@ -84,7 +86,7 @@ function createDriver(){
   document.getElementById('newDriverName').value='';document.getElementById('newDriverPhone').value='';document.getElementById('newDriverPin').value='';document.getElementById('newDriverAmount').value='1500';
 }
 function login(){ let ph=norm(document.getElementById('loginPhone').value); let pin=document.getElementById('loginPin').value.trim(); let role=document.getElementById('role').value; if(!ph){alert('Enter phone number');return;} if(pin.length<4){alert('Enter 4-digit PIN');return;} lastActivity=Date.now();
-  if(role=='admin'){ if(!ADMIN_PHONES.includes(ph)){ alert('Not authorized as admin. Only 2 admins.'); return; } if(pin!==ADMIN_PIN){ alert('Wrong Admin PIN'); return; } current=ph; currentRole='admin'; currentLabel='Admin'; hideAll(); document.getElementById('adminCard').classList.remove('hide'); renderAdmin(); renderCars(); return; }
+  if(role=='admin'){ if(!ADMIN_PHONES.includes(ph)){ alert('Not authorized as admin. Only 2 admins.'); return; } let expected = ADMIN_PINS[ph] ? (ADMIN_PINS[ph].pin || ADMIN_PINS[ph]) : null; if(pin!==String(expected)){ alert('Wrong Admin PIN'); return; } current=ph; currentRole='admin'; currentLabel='Admin'; hideAll(); document.getElementById('adminCard').classList.remove('hide'); renderAdmin(); renderCars(); return; }
   if(!drivers[ph] && !users[ph]){alert('No driver portal found. Ask Admin to create your portal. Drivers cannot register themselves.');return;}
   let expectedPin = drivers[ph] ? drivers[ph].pin : (users[ph] ? users[ph].pin : null);
   if(expectedPin!==pin){alert('Wrong PIN - Use YOUR OWN PIN or tap Forgot PIN');return;}
