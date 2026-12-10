@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Vincent Fleet - ONE PLACE v5.2</title>
+<title>Vincent Fleet - v5.3 CALENDAR BOTH PORTALS</title>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 <style>
@@ -10,14 +10,18 @@ header{background:#0a7a3a;color:#fff;padding:16px;text-align:center}footer{backg
 input,select,button,textarea{width:100%;padding:13px;margin:6px 0;border-radius:8px;border:1px solid #ccc;font-size:16px}textarea{height:70px}
 button{background:#0a7a3a;color:#fff;border:0;font-weight:bold;cursor:pointer}button.red{background:#d32f2f}button.blue{background:#1976d2}button.orange{background:#ef6c00}button.backBtn{background:#555}button.grey{background:#777}button.waBtn{background:#25D366;font-size:17px;padding:15px}
 .small{font-size:13px;color:#555}.lock{font-size:12px;background:#fff3cd;padding:10px;border-radius:8px;color:#664d03}.green{background:#e8f5e9}.warn{background:#ffebee;border:1px solid #ef9a9a}.hide{display:none}.flex{display:flex;gap:8px}.flex button{flex:1}.stat{background:#f7f7f7;border-radius:10px;padding:12px;text-align:center}.stat b{font-size:20px}.link{color:#0a7a3a;text-decoration:underline;cursor:pointer;font-size:14px}.center{text-align:center}.wallet{background:#e3f2fd;border:2px solid #1976d2;border-radius:12px;padding:14px;text-align:center}.nameRow{cursor:pointer;border:2px solid #1976d2;background:#e3f2fd}.sec{background:#e8f5e9;border-left:5px solid #0a7a3a;padding:8px;margin:14px 0 4px;font-weight:bold}
+.calGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.calDay{border:1px solid #ccc;border-radius:8px;padding:6px 2px}.calDay b{font-size:14px}
 </style></head>
 <body>
 <header><h2>🚐 Vincent Fleet</h2><p>🔒 LOCKED • Daily KES 1500 • 🟢 Online Sync</p><div class="lock">🔒 Secured - Login Required</div></header>
 <div class="card" id="loginCard"><h3>🔐 Login - Vincent Fleet</h3><select id="role"><option value="driver">Driver</option><option value="admin">Admin</option></select><input id="loginPhone" placeholder="Enter phone number" inputmode="numeric"><input id="loginPin" placeholder="Enter PIN (4 digits)" type="password" inputmode="numeric" maxlength="4"><button onclick="login()">LOGIN</button><p class="center"><span class="link" onclick="showPage('forgotCard')">Forgot PIN? - Drivers Only</span></p><button class="blue" onclick="showPage('helpCard')">❓ HELP - How To Pay</button><button class="orange" onclick="setupAdmins()">⚙️ SETUP ADMINS</button></div>
 <div class="card hide" id="forgotCard"><button class="backBtn" onclick="showPage('loginCard')">⬅ BACK</button><h3>🔑 Forgot PIN?</h3><input id="forgotPhone" placeholder="Enter phone number" inputmode="numeric"><input id="forgotNewPin" placeholder="New PIN (4 digits)" type="password" inputmode="numeric" maxlength="4"><button onclick="resetPin()">RESET PIN</button></div>
-<div class="card hide" id="helpCard"><button class="backBtn" onclick="showPage('loginCard')">⬅ BACK</button><h3>❓ Help</h3><p>Driver: Login with phone + PIN. PAY TODAY pays today only. Extra goes to Wallet. Dues stays until you tap PAY USING EXTRA. TOTAL OWE = Dues + Today Remaining - always changes when you pay.</p></div>
-<div class="card hide" id="driverCard"><button class="backBtn" onclick="goBack()">⬅ BACK TO LOGIN</button><h3 id="driverName">Driver Dashboard</h3><div id="freeDayBanner"></div><div class="card" style="border:3px solid #0a7a3a;background:#e8f5e9"><h3>🚗 MY CAR</h3><div id="driverCarBox"></div></div><div class="wallet"><b>💰 MY EXTRA WALLET</b><br><b id="dWallet" style="font-size:24px;color:#1976d2">KES 0</b></div><div class="flex"><div class="stat card" style="margin:0">Today Paid<br><b id="dToday">KES 0</b></div><div class="stat card" style="margin:0">Today Remaining<br><b id="dRemain">KES 1500</b></div><div class="stat card" style="margin:0">TOTAL OWE NOW<br><b id="dDues" style="color:#d32f2f">KES 0</b></div></div><p class="small" id="driverStatus"></p><p class="small" id="driverDuesText"></p><p class="small" id="driverFreeInfo"></p><h3 id="driverOweH">💰 PAY TODAY</h3><label>Price Paid</label><input id="amount" type="number" placeholder="e.g. 1500"><label>M-Pesa Code</label><input id="code" placeholder="e.g. QGH7K2P8L1" style="text-transform:uppercase"><button onclick="submitPay()">SUBMIT CODE - PAY TODAY ONLY</button><div class="card" style="border:2px solid #d32f2f"><h3>⚠️ PAY DUES</h3><label>Amount To Pay Dues</label><input id="duesAmount" type="number" placeholder="e.g. 1000"><label>M-Pesa Code For Dues</label><input id="duesCode" placeholder="e.g. QGH7K2P8L1" style="text-transform:uppercase"><button class="red" onclick="payDues()">⚠️ PAY DUES WITH M-PESA</button></div><div class="card green"><h3>💰 PAY USING EXTRA WALLET</h3><label>Amount From Wallet</label><input id="walletAmount" type="number" placeholder="e.g. 500"><button class="blue" onclick="payWithWallet()">💰 PAY DUES USING EXTRA</button><p class="small" id="walletHint"></p></div><div class="card" style="border:2px solid #ef6c00"><h3>⏩ PAY ADVANCE</h3><label>Advance Amount</label><input id="advanceAmount" type="number" placeholder="e.g. 1500"><label>M-Pesa Code</label><input id="advanceCode" placeholder="e.g. QGH7K2P8L1" style="text-transform:uppercase"><button class="orange" onclick="payAdvance()">⏩ PAY ADVANCE</button></div><button class="blue" onclick="showPage('statementCard')">📄 MY FULL STATEMENT</button><button class="blue" onclick="showPage('supportCard')">💬 CONTACT SUPPORT</button><div id="myHistory"></div><button class="grey" onclick="logout()">🔒 LOGOUT</button></div>
-<div class="card hide" id="statementCard"><button class="backBtn" onclick="backToDash()">⬅ BACK</button><h3>📄 My Full Statement</h3><div id="statementBox"></div><div id="statementCarBox"></div><button class="blue" onclick="exportMyStatement()">📥 EXPORT / PRINT</button></div>
+<div class="card hide" id="helpCard"><button class="backBtn" onclick="showPage('loginCard')">⬅ BACK</button><h3>❓ Help</h3><p>Driver: Login with phone + PIN. PAY TODAY pays today only. Extra goes to Wallet. Dues stays until you tap PAY USING EXTRA. TOTAL OWE = Dues + Today Remaining. Calendar: ✅ Paid, ❌ Skipped, ⚠️ Paid Part e.g. 800/1500, 🎉 Free.</p></div>
+<div class="card hide" id="driverCard"><button class="backBtn" onclick="goBack()">⬅ BACK TO LOGIN</button><h3 id="driverName">Driver Dashboard</h3><div id="freeDayBanner"></div><div class="card" style="border:3px solid #0a7a3a;background:#e8f5e9"><h3>🚗 MY CAR</h3><div id="driverCarBox"></div></div><div class="wallet"><b>💰 MY EXTRA WALLET</b><br><b id="dWallet" style="font-size:24px;color:#1976d2">KES 0</b></div><div class="flex"><div class="stat card" style="margin:0">Today Paid<br><b id="dToday">KES 0</b></div><div class="stat card" style="margin:0">Today Remaining<br><b id="dRemain">KES 1500</b></div><div class="stat card" style="margin:0">TOTAL OWE NOW<br><b id="dDues" style="color:#d32f2f">KES 0</b></div></div><p class="small" id="driverStatus"></p><p class="small" id="driverDuesText"></p><p class="small" id="driverFreeInfo"></p><h3 id="driverOweH">💰 PAY TODAY</h3><label>Price Paid</label><input id="amount" type="number" placeholder="e.g. 1500"><label>M-Pesa Code</label><input id="code" placeholder="e.g. QGH7K2P8L1" style="text-transform:uppercase"><button onclick="submitPay()">SUBMIT CODE - PAY TODAY ONLY</button><div class="card" style="border:2px solid #d32f2f"><h3>⚠️ PAY DUES</h3><label>Amount To Pay Dues</label><input id="duesAmount" type="number" placeholder="e.g. 1000"><label>M-Pesa Code For Dues</label><input id="duesCode" placeholder="e.g. QGH7K2P8L1" style="text-transform:uppercase"><button class="red" onclick="payDues()">⚠️ PAY DUES WITH M-PESA</button></div><div class="card green"><h3>💰 PAY USING EXTRA WALLET</h3><label>Amount From Wallet</label><input id="walletAmount" type="number" placeholder="e.g. 500"><button class="blue" onclick="payWithWallet()">💰 PAY DUES USING EXTRA</button><p class="small" id="walletHint"></p></div><div class="card" style="border:2px solid #ef6c00"><h3>⏩ PAY ADVANCE</h3><label>Advance Amount</label><input id="advanceAmount" type="number" placeholder="e.g. 1500"><label>M-Pesa Code</label><input id="advanceCode" placeholder="e.g. QGH7K2P8L1" style="text-transform:uppercase"><button class="orange" onclick="payAdvance()">⏩ PAY ADVANCE</button></div>
+<!-- DRIVER CALENDAR -->
+<div class="card" style="border:3px solid #7b1fa2;background:#f3e5f5"><h3>📅 MY CALENDAR - Paid / Skipped / Free</h3><p class="small">✅ Paid &nbsp; ❌ Skipped &nbsp; ⚠️ Paid Part e.g. 800/1500 &nbsp; 🎉 Free &nbsp; ⏳ Today / Future</p><div class="flex"><button class="blue" onclick="changeMonth(-1)">⬅ Prev</button><button class="blue" onclick="changeMonth(1)">Next ➜</button></div><h3 id="calTitle" style="text-align:center"></h3><div id="driverCalendar"></div><div id="calLegend" class="small"></div></div>
+<button class="blue" onclick="showPage('statementCard')">📄 MY FULL STATEMENT</button><button class="blue" onclick="showPage('supportCard')">💬 CONTACT SUPPORT</button><div id="myHistory"></div><button class="grey" onclick="logout()">🔒 LOGOUT</button></div>
+<div class="card hide" id="statementCard"><button class="backBtn" onclick="backToDash()">⬅ BACK</button><h3>📄 My Full Statement</h3><div id="statementBox"></div><div id="statementCarBox"></div><div id="statementCalendarBox"></div><button class="blue" onclick="exportMyStatement()">📥 EXPORT / PRINT</button></div>
 <div class="card hide" id="supportCard"><button class="backBtn" onclick="backToDash()">⬅ BACK</button><h3>💬 Contact Support</h3><textarea id="supportMsg" placeholder="Write your problem..."></textarea><button onclick="sendSupport()">SEND TO ADMIN</button><div id="supportList"></div></div>
 <div class="card hide" id="adminCard"><button class="backBtn" onclick="goBack()">⬅ BACK TO LOGIN</button><h3>Admin Dashboard - Vincent Fleet</h3>
 <div class="wallet"><b>💰 TOTAL EXTRA WALLET</b><br><b id="adminWallet" style="font-size:24px;color:#1976d2">KES 0</b></div><div id="adminSummary"></div><div id="expiryAlert"></div>
@@ -26,10 +30,12 @@ button{background:#0a7a3a;color:#fff;border:0;font-weight:bold;cursor:pointer}bu
 <div id="namesList"></div>
 <button class="blue" onclick="openNewDriver()">➕ ADD NEW DRIVER + CAR IN ONE FORM</button>
 </div>
-<div class="flex"><button class="blue" onclick="showPage('adminMoreCard')">📅 Calendar / Holidays / WhatsApp / Share</button><button class="orange" onclick="showPage('adminPayCard')">💳 Payments / Approvals</button></div>
+<!-- ADMIN CALENDAR - SAME CALENDAR, FOR ANY DRIVER -->
+<div class="card" style="border:3px solid #7b1fa2;background:#f3e5f5"><h3>📅 ADMIN CALENDAR - See Any Driver's Paid / Skipped Days</h3><p class="small">Pick driver, see his calendar. Same colours as driver sees. Use this to avoid confusion.</p><label>Choose Driver To View Calendar</label><select id="adminCalDriver" onchange="renderAdminCalendar()"></select><div class="flex"><button class="blue" onclick="changeAdminMonth(-1)">⬅ Prev</button><button class="blue" onclick="changeAdminMonth(1)">Next ➜</button></div><h3 id="adminCalTitle" style="text-align:center"></h3><div id="adminCalendar"></div><div id="adminCalLegend" class="small"></div></div>
+<div class="flex"><button class="blue" onclick="showPage('adminMoreCard')">📅 Holidays / WhatsApp / Share</button><button class="orange" onclick="showPage('adminPayCard')">💳 Payments / Approvals</button></div>
 <button class="grey" onclick="logout()">🔒 LOGOUT</button></div>
 <div class="card hide" id="adminMoreCard"><button class="backBtn" onclick="showPage('adminCard')">⬅ BACK TO ADMIN - ONE PLACE</button>
-<h3>📅 Calendar - Holidays & Free Days</h3><label><input type="checkbox" id="sundaysFreeCheck" style="width:auto" onchange="toggleSundays()" checked> ✅ Sundays FREE</label><br><label>Holiday Date</label><input id="holidayDate" type="date"><label>Holiday Name</label><input id="holidayName" placeholder="e.g. Christmas"><button style="background:#7b1fa2" onclick="addHoliday()">➕ ADD HOLIDAY</button><div id="holidayList"></div><p class="small" id="calendarInfo"></p>
+<h3>📅 Holidays & Free Days</h3><label><input type="checkbox" id="sundaysFreeCheck" style="width:auto" onchange="toggleSundays()" checked> ✅ Sundays FREE</label><br><label>Holiday Date</label><input id="holidayDate" type="date"><label>Holiday Name</label><input id="holidayName" placeholder="e.g. Christmas"><button style="background:#7b1fa2" onclick="addHoliday()">➕ ADD HOLIDAY</button><div id="holidayList"></div><p class="small" id="calendarInfo"></p>
 <h3>💬 WhatsApp To Driver</h3><label>Choose Driver</label><select id="waDriverSelect"></select><label>Message</label><textarea id="waCustomMsg">Hello, this is Vincent Fleet. Your payment has been received and approved by Admin. Thank you.</textarea><button class="waBtn" onclick="sendCustomWhatsApp()">💬 SEND WHATSAPP</button><div class="flex"><button class="waBtn" onclick="sendWhatsAppTemplate('paid')">✅ PAID APPROVED</button><button class="waBtn" style="background:#ef6c00" onclick="sendWhatsAppTemplate('dues')">⚠️ YOU HAVE DUES</button></div>
 <h3>📤 Share Website</h3><button style="background:#25D366" onclick="shareSite()">📤 SHARE WEBSITE</button>
 <h3>💬 Support Messages</h3><div id="adminSupportList"></div>
@@ -51,7 +57,7 @@ button{background:#0a7a3a;color:#fff;border:0;font-weight:bold;cursor:pointer}bu
 <button class="blue" onclick="deleteCarInEdit()">🗑️ REMOVE CAR FROM THIS DRIVER</button>
 <button class="red" onclick="deleteDriver()">🗑 DELETE DRIVER</button>
 <button class="backBtn" onclick="showPage('adminCard')">⬅ BACK</button></div>
-<footer><b>Vincent Fleet</b> • v5.2 OWE ALWAYS CHANGES<br>Today Paid = Owe Today 0 • Wallet stays • Dues stays until Extra used • TOTAL OWE moves</footer>
+<footer><b>Vincent Fleet</b> • v5.3 CALENDAR BOTH PORTALS<br>✅ Paid • ❌ Skipped • ⚠️ Partial 800 • 🎉 Free • TOTAL OWE always moves</footer>
 <script>
 var firebaseConfig = { apiKey: "AIzaSyB-h8-HnqMNCYboEvbVCksBRmV80L3tEUQ", authDomain: "vincent-fleet.firebaseapp.com", databaseURL: "https://vincent-fleet-default-rtdb.firebaseio.com", projectId: "vincent-fleet", storageBucket: "vincent-fleet.firebasestorage.app", messagingSenderId: "655212915273", appId: "1:655212915273:web:3d2916b06eeb5c233fed98", measurementId: "G-ND3K8NNY65" };
 firebase.initializeApp(firebaseConfig); var db = firebase.database();
@@ -63,6 +69,7 @@ function refreshAdmins(fb){ ADMIN_PINS=fb||{}; let keys=Object.keys(ADMIN_PINS);
 db.ref('vincent_admins').on('value',s=>{ refreshAdmins(s.val()||{}); });
 function setupAdmins(){ if(!confirm('Setup 2 admins?')) return; let updates={}; FALLBACK_PHONES.forEach(ph=>{ updates['vincent_admins/'+ph]={pin:FALLBACK_PIN,role:'admin',created:new Date().toLocaleDateString()}; }); db.ref().update(updates).then(()=>{ alert('Admins setup DONE!'); }).catch(e=>{ alert('Setup failed: '+e.message); }); }
 let current=null,currentRole=null,currentLabel="Driver"; let editingDriver=null; let editingCarKey=null; let lastActivity=Date.now();
+let calMonth=new Date().getMonth(); let calYear=new Date().getFullYear(); let adminCalMonth=new Date().getMonth(); let adminCalYear=new Date().getFullYear(); let adminCalPhone=null;
 setInterval(function(){ if(current&&Date.now()-lastActivity>15*60*1000){ alert('Session expired.'); logout(); } },60000);
 document.addEventListener('click',function(){lastActivity=Date.now();});
 db.ref('vincent_users').on('value',s=>{ users=s.val()||{}; if(currentRole=='admin') renderAdmin(); if(currentRole=='driver') renderHistory(); });
@@ -113,8 +120,7 @@ function payAdvance(){ let amt=Number(document.getElementById('advanceAmount').v
 function getDaily(ph){ return (drivers[ph]&&drivers[ph].dailyAmount)?drivers[ph].dailyAmount:1500; }
 function statusMsg(a,s,daily){ if(s!=='Approved') return ''; daily=daily||1500; if(a<daily) return 'Still Owe Today: KES '+(daily-a); if(a==daily) return 'Fully Paid Today ✅'; return 'Today Paid ✅ + Extra: KES '+(a-daily); }
 function parseStartDate(ph){ let d=drivers[ph]; if(!d) return new Date(); if(d.createdISO){ let t=new Date(d.createdISO+'T00:00:00'); if(!isNaN(t)) return t; } if(d.created){ let t=new Date(d.created); if(!isNaN(t)) return t; } let my=pays.filter(p=>p.driver==ph); if(my.length){ let t=new Date(my[0].date); if(!isNaN(t)) return t; } return new Date(); }
-
-// ===== FIXED v5.2: OWE ALWAYS CHANGES, DUES STAYS UNTIL EXTRA USED =====
+// ===== FIXED v5.3: OWE ALWAYS CHANGES + 800 PARTIAL FIX =====
 function calcDues(driver){
   let daily=getDaily(driver);
   let start=parseStartDate(driver); let today=new Date(); start.setHours(0,0,0,0); today.setHours(0,0,0,0);
@@ -131,17 +137,26 @@ function calcDues(driver){
     else { if(!todayPayByDate[p.date]) todayPayByDate[p.date]=0; todayPayByDate[p.date]+=p.amount; }
   });
   let extraFromToday=0; Object.keys(todayPayByDate).forEach(dt=>{ extraFromToday+=Math.max(0,todayPayByDate[dt]-daily); });
-  let duesBase=payingDaysBeforeToday*daily;
-  // DUES stays until paid with DUES or WALLET - NOT auto-paid by extra
-  let dues=Math.max(0,duesBase-duesPaid-walletUsed);
-  let duesOverpay=Math.max(0,duesPaid+walletUsed-duesBase);
+  // FIX 800: Past days dues = sum of (daily - paid that day) for each past paying day
+  // Example: paid 800 yesterday -> that day owes 700, not 1500, not 0
+  let duesFromPastDays=0;
+  for(let i=0;i<totalDays;i++){
+    let d=new Date(start); d.setDate(start.getDate()+i);
+    let isToday=(d.getTime()===today.getTime());
+    if(isToday) continue;
+    if(isFreeDay(d).free) continue;
+    let dateStr=d.toLocaleDateString();
+    let paidThatDay=pays.filter(p=>p.driver==driver&&p.date==dateStr&&p.status=='Approved'&&p.method!=='DUES'&&p.method!=='WALLET'&&p.method!=='ADVANCE').reduce((s,p)=>s+p.amount,0);
+    duesFromPastDays+=Math.max(0,daily-paidThatDay);
+  }
+  let duesBase=duesFromPastDays+duesPaid+walletUsed;
+  let dues=Math.max(0,duesFromPastDays-duesPaid-walletUsed);
+  let duesOverpay=Math.max(0,duesPaid+walletUsed-duesFromPastDays);
   let extra=Math.max(0,extraFromToday+duesOverpay-walletUsed);
-  // TODAY: how much paid today, how much remains today
   let todayStr=new Date().toLocaleDateString();
   let todayPaidCalc=0;
   pays.filter(p=>p.driver==driver&&p.date==todayStr&&p.status=='Approved'&&p.method!=='DUES'&&p.method!=='WALLET'&&p.method!=='ADVANCE').forEach(p=>{ todayPaidCalc+=p.amount; });
   let todayRemainCalc=Math.max(0,daily-todayPaidCalc);
-  // TOTAL OWE = Old Dues + Today Remaining - ALWAYS changes when ANY money is paid
   let totalOwe=dues+todayRemainCalc;
   return {days:totalDays,payingDays:payingDays,freeDays:freeDays,expected:expected,paid:paidTotal,duesPaid:duesPaid,walletUsed:walletUsed,dues:dues,extra:extra,duesBase:duesBase,totalOwe:totalOwe,todayRemain:todayRemainCalc,todayPaid:todayPaidCalc};
 }
@@ -149,6 +164,59 @@ function myCars(ph){ return cars.filter(c=>norm(c.driver)===norm(ph)); }
 function daysLeft(d){ if(!d) return null; return Math.ceil((new Date(d)-new Date())/(1000*60*60*24)); }
 function carHtml(c){ let insLeft=daysLeft(c.insurance); let inspLeft=daysLeft(c.inspection); let warn=''; if(insLeft!==null&&insLeft<=7) warn+='<br><b style="color:#d32f2f">⚠️ Insurance expires in '+insLeft+' days!</b>'; if(inspLeft!==null&&inspLeft<=7) warn+='<br><b style="color:#d32f2f">⚠️ Inspection expires in '+inspLeft+' days!</b>'; if(insLeft!==null&&insLeft<0) warn+='<br><b style="color:#d32f2f">❌ Insurance EXPIRED!</b>'; if(inspLeft!==null&&inspLeft<0) warn+='<br><b style="color:#d32f2f">❌ Inspection EXPIRED!</b>'; return '<div class="card" style="margin:0"><b style="font-size:20px">🚗 '+c.plate+'</b><br>🛡️ Insurance: <b>'+(c.insurance||'Not set')+'</b> '+(insLeft===null?'':'('+insLeft+' days)')+'<br>🔧 Inspection: <b>'+(c.inspection||'Not set')+'</b> '+(inspLeft===null?'':'('+inspLeft+' days)')+warn+'</div>'; }
 function renderDriverCar(){ let box=document.getElementById('driverCarBox'); if(!box) return; if(!current){ box.innerHTML=''; return; } let list=myCars(current); if(!list.length){ box.innerHTML='<p>No car assigned yet.</p>'; } else { box.innerHTML=list.map(carHtml).join(''); } let sbox=document.getElementById('statementCarBox'); if(sbox){ if(!list.length) sbox.innerHTML=''; else sbox.innerHTML='<div class="card green"><h3>🚗 My Car</h3>'+list.map(carHtml).join('')+'</div>'; } }
+// ===== CALENDAR - BOTH PORTALS - v5.3 =====
+function getDayStatus(ph, dateObj){
+  let daily=getDaily(ph);
+  if(isFreeDay(dateObj).free) return {code:'FREE',emoji:'🎉',label:'Free',bg:'#e1bee7',paid:0};
+  let today=new Date(); today.setHours(0,0,0,0); let d=new Date(dateObj); d.setHours(0,0,0,0);
+  let dateStr=d.toLocaleDateString();
+  let paid=pays.filter(p=>p.driver==ph&&p.date==dateStr&&p.status=='Approved'&&p.method!=='DUES'&&p.method!=='WALLET'&&p.method!=='ADVANCE').reduce((s,p)=>s+p.amount,0);
+  if(d.getTime()>today.getTime()) return {code:'FUTURE',emoji:'⏳',label:'Future',bg:'#f0f0f0',paid:paid};
+  if(paid>=daily) return {code:'PAID',emoji:'✅',label:'Paid',bg:'#c8e6c9',paid:paid};
+  if(paid>0) return {code:'PARTIAL',emoji:'⚠️',label:'Paid '+paid+'/'+daily,bg:'#fff3cd',paid:paid};
+  if(d.getTime()===today.getTime()) return {code:'TODAY-OWE',emoji:'⏳',label:'Today Owe',bg:'#ffcc80',paid:0};
+  return {code:'SKIPPED',emoji:'❌',label:'Skipped',bg:'#ffcdd2',paid:0};
+}
+function buildCalendarHTML(ph, year, month){
+  let monthNames=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  let title=monthNames[month]+' '+year;
+  let first=new Date(year,month,1); let last=new Date(year,month+1,0);
+  let startDay=(first.getDay()+6)%7;
+  let html='<div class="calGrid" style="font-weight:bold"><div>Mo</div><div>Tu</div><div>We</div><div>Th</div><div>Fr</div><div>Sa</div><div>Su</div></div><div class="calGrid" style="margin-top:4px">';
+  for(let i=0;i<startDay;i++) html+='<div></div>';
+  let paidC=0, skipC=0, freeC=0, partC=0;
+  for(let day=1;day<=last.getDate();day++){
+    let dt=new Date(year,month,day); let st=getDayStatus(ph,dt);
+    if(st.code=='PAID') paidC++; if(st.code=='SKIPPED') skipC++; if(st.code=='FREE') freeC++; if(st.code=='PARTIAL') partC++;
+    let isToday=dt.toDateString()===new Date().toDateString();
+    html+='<div class="calDay" style="background:'+st.bg+';border:'+(isToday?'3px solid #0a7a3a':'1px solid #ccc')+'"><b>'+day+'</b><br><span style="font-size:18px">'+st.emoji+'</span><br><span style="font-size:10px">'+st.label+'</span></div>';
+  }
+  html+='</div>';
+  let summary='This month: ✅ Paid: <b>'+paidC+'</b> • ❌ Skipped: <b>'+skipC+'</b> • ⚠️ Partial: <b>'+partC+'</b> • 🎉 Free: <b>'+freeC+'</b>';
+  return {title:title,html:html,summary:summary,paid:paidC,skipped:skipC,partial:partC,free:freeC};
+}
+function changeMonth(d){ calMonth+=d; if(calMonth<0){calMonth=11;calYear--;} if(calMonth>11){calMonth=0;calYear++;} renderDriverCalendar(); }
+function renderDriverCalendar(){
+  if(!current) return; let box=document.getElementById('driverCalendar'); if(!box) return;
+  let r=buildCalendarHTML(current,calYear,calMonth);
+  document.getElementById('calTitle').innerText=r.title+' - '+(drivers[current]?drivers[current].name:'');
+  box.innerHTML=r.html; document.getElementById('calLegend').innerHTML=r.summary+'<br>Skipped days = Dues. Partial = paid part, e.g. 800/1500, remaining 700 still owed.';
+  let sbox=document.getElementById('statementCalendarBox'); if(sbox) sbox.innerHTML='<div class="card" style="border:3px solid #7b1fa2"><h3>📅 Calendar - '+r.title+'</h3>'+r.html+'<p class="small">'+r.summary+'</p></div>';
+}
+function changeAdminMonth(d){ adminCalMonth+=d; if(adminCalMonth<0){adminCalMonth=11;adminCalYear--;} if(adminCalMonth>11){adminCalMonth=0;adminCalYear++;} renderAdminCalendar(); }
+function renderAdminCalendar(){
+  let sel=document.getElementById('adminCalDriver'); if(!sel) return;
+  if(!adminCalPhone) adminCalPhone=sel.value||Object.keys(drivers)[0];
+  if(!adminCalPhone) return;
+  // keep select in sync
+  if(sel.value!==adminCalPhone && Object.keys(drivers).includes(adminCalPhone)) sel.value=adminCalPhone;
+  else adminCalPhone=sel.value;
+  let r=buildCalendarHTML(adminCalPhone,adminCalYear,adminCalMonth);
+  let d=drivers[adminCalPhone]; let cc=calcDues(adminCalPhone);
+  document.getElementById('adminCalTitle').innerText=r.title+' - '+(d?d.name:adminCalPhone);
+  document.getElementById('adminCalendar').innerHTML=r.html;
+  document.getElementById('adminCalLegend').innerHTML=r.summary+'<br><b>'+(d?d.name:'')+'</b> • Old Dues: KES '+cc.dues+' • Today Remaining: KES '+cc.todayRemain+' • TOTAL OWE NOW: KES '+cc.totalOwe+' • Wallet: KES '+cc.extra;
+}
 function renderHistory(){
   if(!current) return; renderDriverCar();
   let today=new Date(); let todayStr=today.toLocaleDateString(); let daily=getDaily(current); let free=isFreeDay(today);
@@ -158,10 +226,8 @@ function renderHistory(){
   let c=calcDues(current);
   document.getElementById('dWallet').innerText='KES '+c.extra;
   document.getElementById('dToday').innerText='KES '+totToday;
-  // FIXED: Remaining = 0 if paid, TOTAL OWE = Dues + Today Remaining
   document.getElementById('dRemain').innerText='KES '+(free.free?'0 - FREE':c.todayRemain);
   document.getElementById('dDues').innerText='KES '+c.totalOwe;
-  // FIXED: Owe Today is NOT daily - it is what remains today
   if(free.free){ document.getElementById('driverOweH').innerText='🎉 TODAY IS FREE - TOTAL OWE: KES '+c.dues; }
   else if(totToday>=daily){ document.getElementById('driverOweH').innerText='✅ TODAY PAID - You Owe Today: KES 0 | Old Dues: KES '+c.dues+' | TOTAL OWE NOW: KES '+c.totalOwe; }
   else { document.getElementById('driverOweH').innerText='💰 YOU OWE NOW: KES '+c.totalOwe+'  (Today Remaining: KES '+c.todayRemain+' + Old Dues: KES '+c.dues+')'; }
@@ -170,8 +236,9 @@ function renderHistory(){
   let fi=document.getElementById('driverFreeInfo'); if(fi){ let upcoming=Object.keys(holidays).sort().filter(d=>d>=toISO(new Date())).slice(0,3); fi.innerHTML='Sundays FREE: <b>'+(settings.sundaysFree?'YES ✅':'NO')+'</b> • Holidays: '+(upcoming.length?upcoming.map(d=>d+' - '+holidayName(d)).join(' | '):'None'); }
   let wh=document.getElementById('walletHint'); if(wh) wh.innerText='Wallet: KES '+c.extra+' • Old Dues: KES '+c.dues+' • TOTAL OWE NOW: KES '+c.totalOwe+'. Use Wallet to pay Dues.';
   let h='<h4>Your Payments</h4>'; if(!myAll.length) h+='<p>No payments yet.</p>'; myAll.slice().reverse().slice(0,10).forEach(p=>{ h+='<div class="card"><b>'+p.date+' '+p.time+'</b><br>KES '+p.amount+' • '+p.code+' • '+p.status+' • '+(p.method||'MPESA')+'</div>'; }); document.getElementById('myHistory').innerHTML=h;
+  renderDriverCalendar();
 }
-function renderStatement(){ let my=pays.filter(p=>p.driver==current); let c=calcDues(current); renderDriverCar(); let h='<div class="card green"><b>'+currentLabel+'</b><br>Paying: '+c.payingDays+' Free: '+c.freeDays+'<br>Today Remaining: KES '+c.todayRemain+' • Old Dues: KES '+c.dues+'<br><b style="color:#d32f2f">TOTAL OWE NOW: KES '+c.totalOwe+'</b> • <b style="color:#1976d2">WALLET: KES '+c.extra+'</b></div>'; if(!my.length) h+='<p>No payments yet.</p>'; my.slice().reverse().forEach(p=>{ h+='<div class="card"><b>'+p.date+'</b><br>KES '+p.amount+' • '+p.code+' • '+p.status+'</div>'; }); document.getElementById('statementBox').innerHTML=h; }
+function renderStatement(){ let my=pays.filter(p=>p.driver==current); let c=calcDues(current); renderDriverCar(); renderDriverCalendar(); let h='<div class="card green"><b>'+currentLabel+'</b><br>Paying: '+c.payingDays+' Free: '+c.freeDays+'<br>Today Remaining: KES '+c.todayRemain+' • Old Dues: KES '+c.dues+'<br><b style="color:#d32f2f">TOTAL OWE NOW: KES '+c.totalOwe+'</b> • <b style="color:#1976d2">WALLET: KES '+c.extra+'</b></div>'; if(!my.length) h+='<p>No payments yet.</p>'; my.slice().reverse().forEach(p=>{ h+='<div class="card"><b>'+p.date+'</b><br>KES '+p.amount+' • '+p.code+' • '+p.status+'</div>'; }); document.getElementById('statementBox').innerHTML=h; }
 function exportMyStatement(){ let c=calcDues(current); let myCar=myCars(current).map(cc=>cc.plate+' | Ins: '+(cc.insurance||'-')+' | Insp: '+(cc.inspection||'-')).join('\n'); let txt='VINCENT FLEET\n'+currentLabel+'\nCAR: '+myCar+'\nOld Dues: KES '+c.dues+' Today Remaining: KES '+c.todayRemain+' TOTAL OWE NOW: KES '+c.totalOwe+' WALLET: KES '+c.extra+'\n'; pays.filter(p=>p.driver==current).forEach(p=>{ txt+=p.date+' | KES '+p.amount+' | '+p.code+' | '+p.status+'\n'; }); let w=window.open('','_blank'); w.document.write('<pre>'+txt+'</pre><button onclick="window.print()">PRINT</button>'); w.document.close(); }
 function sendSupport(){ let m=document.getElementById('supportMsg').value.trim(); if(!m){alert('Write message');return;} db.ref('vincent_support').push({from:currentLabel,phone:current,msg:m,date:new Date().toLocaleString()}); alert('Sent to Admin'); document.getElementById('supportMsg').value=''; }
 function renderSupport(){ let my=supports.filter(s=>s.phone==current); let h='<h4>Your Messages</h4>'; if(!my.length) h+='<p>No messages yet.</p>'; my.slice().reverse().forEach(s=>{ h+='<div class="card"><b>'+s.date+'</b><br>'+s.msg+'</div>'; }); document.getElementById('supportList').innerHTML=h; }
@@ -186,11 +253,13 @@ function renderAdmin(){
   let search=(document.getElementById('searchCode')?document.getElementById('searchCode').value:'').trim().toUpperCase(); let filt=document.getElementById('filterStatus')?document.getElementById('filterStatus').value:'All'; let nameSearch=(document.getElementById('searchName').value||'').trim().toLowerCase();
   document.getElementById('adminSummary').innerHTML='<div class="card green"><b>Today: '+today+' '+(isFreeDay(new Date()).free?'🎉 FREE - '+isFreeDay(new Date()).reason:'Paying Day')+'</b><br>Approved Today: <b>KES '+approvedTotal+'</b> • Pending: <b>'+pending+'</b> • Drivers: <b>'+Object.keys(drivers).length+'</b><br><b style="color:#d32f2f">Total OWE NOW (All Drivers): KES '+totalOweAll+'</b> • Old Dues Total: KES '+totalDues+'<br><b style="color:#1976d2">WALLET: KES '+totalExtra+'</b></div>';
   let sel=document.getElementById('waDriverSelect'); if(sel){ let cur=sel.value; sel.innerHTML=''; Object.keys(drivers).forEach(ph=>{ let o=document.createElement('option'); o.value=ph; o.text=drivers[ph].name+' - '+ph; sel.appendChild(o); }); if(cur) sel.value=cur; }
+  let acal=document.getElementById('adminCalDriver'); if(acal){ let curA=acal.value||adminCalPhone; acal.innerHTML=''; Object.keys(drivers).forEach(ph=>{ let o=document.createElement('option'); o.value=ph; o.text=drivers[ph].name+' - '+ph; acal.appendChild(o); }); if(curA) acal.value=curA; if(!adminCalPhone && Object.keys(drivers).length) adminCalPhone=Object.keys(drivers)[0]; }
   let hl=''; let hKeys=Object.keys(holidays).sort(); if(!hKeys.length) hl='<p>No holidays yet. Sundays FREE.</p>'; hKeys.forEach(iso=>{ hl+='<div class="card"><b>'+iso+'</b> - '+holidays[iso].name+' <button class="red" onclick="deleteHoliday(\''+iso+'\')">🗑 Remove</button></div>'; }); let hEl=document.getElementById('holidayList'); if(hEl) hEl.innerHTML=hl; let ci=document.getElementById('calendarInfo'); if(ci) ci.innerHTML='Sundays FREE: <b>'+(settings.sundaysFree?'YES ✅':'NO')+'</b> • Holidays: <b>'+hKeys.length+'</b>';
-  let nh=''; let names=Object.keys(drivers); if(nameSearch) names=names.filter(ph=>{ let carTxt=myCars(ph).map(c=>c.plate).join(' ').toLowerCase(); return drivers[ph].name.toLowerCase().includes(nameSearch)||ph.includes(nameSearch)||carTxt.includes(nameSearch); }); if(!names.length) nh='<p>No drivers found. Tap ADD NEW DRIVER below.</p>'; names.forEach((ph,i)=>{ let d=drivers[ph]; let cc2=calcDues(ph); let carObj=myCars(ph)[0]; let carTxt=carObj?carObj.plate+' (Ins: '+(carObj.insurance||'-')+' | Insp: '+(carObj.inspection||'-')+')':'No car'; let totToday=pays.filter(p=>p.driver==ph&&p.date==today&&p.status=='Approved'&&p.method!=='DUES'&&p.method!=='WALLET'&&p.method!=='ADVANCE').reduce((s,p)=>s+p.amount,0); nh+='<div class="card nameRow" onclick="openEditDriver(\''+ph+'\')"><b style="font-size:19px">'+(i+1)+'. '+d.name+' ➜ Tap To Edit ALL</b><br>Phone: '+ph+' • Daily: KES '+(d.dailyAmount||1500)+' • Today Paid: KES '+totToday+' • Today Remaining: KES '+cc2.todayRemain+'<br>Old Dues: KES '+cc2.dues+' • Wallet: <b style="color:#1976d2">KES '+cc2.extra+'</b><br><b style="color:#d32f2f;font-size:18px">TOTAL OWE NOW: KES '+cc2.totalOwe+'</b> • Paying: '+cc2.payingDays+' Free: '+cc2.freeDays+'<br>🚗 Car: '+carTxt+'<br><button class="waBtn" onclick="event.stopPropagation();whatsAppDriver(\''+ph+'\',\'Hello '+d.name+', this is Vincent Fleet Admin. TOTAL OWE NOW: KES '+cc2.totalOwe+' (Old Dues: KES '+cc2.dues+' + Today: KES '+cc2.todayRemain+'). Wallet: KES '+cc2.extra+'. Thank you.\')">💬 WhatsApp This Driver</button></div>'; }); document.getElementById('namesList').innerHTML=nh;
+  let nh=''; let names=Object.keys(drivers); if(nameSearch) names=names.filter(ph=>{ let carTxt=myCars(ph).map(c=>c.plate).join(' ').toLowerCase(); return drivers[ph].name.toLowerCase().includes(nameSearch)||ph.includes(nameSearch)||carTxt.includes(nameSearch); }); if(!names.length) nh='<p>No drivers found. Tap ADD NEW DRIVER below.</p>'; names.forEach((ph,i)=>{ let d=drivers[ph]; let cc2=calcDues(ph); let carObj=myCars(ph)[0]; let carTxt=carObj?carObj.plate+' (Ins: '+(carObj.insurance||'-')+' | Insp: '+(carObj.inspection||'-')+')':'No car'; let totToday=pays.filter(p=>p.driver==ph&&p.date==today&&p.status=='Approved'&&p.method!=='DUES'&&p.method!=='WALLET'&&p.method!=='ADVANCE').reduce((s,p)=>s+p.amount,0); nh+='<div class="card nameRow" onclick="openEditDriver(\''+ph+'\')"><b style="font-size:19px">'+(i+1)+'. '+d.name+' ➜ Tap To Edit ALL</b><br>Phone: '+ph+' • Daily: KES '+(d.dailyAmount||1500)+' • Today Paid: KES '+totToday+' • Today Remaining: KES '+cc2.todayRemain+'<br>Old Dues: KES '+cc2.dues+' • Wallet: <b style="color:#1976d2">KES '+cc2.extra+'</b><br><b style="color:#d32f2f;font-size:18px">TOTAL OWE NOW: KES '+cc2.totalOwe+'</b> • Paying: '+cc2.payingDays+' Free: '+cc2.freeDays+'<br>🚗 Car: '+carTxt+'<br><button class="blue" onclick="event.stopPropagation();adminCalPhone=\''+ph+'\';renderAdminCalendar();document.getElementById(\'adminCalendar\').scrollIntoView()">📅 View Calendar For '+d.name+'</button><button class="waBtn" onclick="event.stopPropagation();whatsAppDriver(\''+ph+'\',\'Hello '+d.name+', this is Vincent Fleet Admin. TOTAL OWE NOW: KES '+cc2.totalOwe+' (Old Dues: KES '+cc2.dues+' + Today: KES '+cc2.todayRemain+'). Wallet: KES '+cc2.extra+'. Thank you.\')">💬 WhatsApp This Driver</button></div>'; }); document.getElementById('namesList').innerHTML=nh;
   let sh=''; if(!supports.length) sh='<p>No support messages.</p>'; supports.slice().reverse().slice(0,10).forEach(s=>{ sh+='<div class="card"><b>'+s.from+'</b> • '+s.date+'<br>'+s.msg+'</div>'; }); let asl=document.getElementById('adminSupportList'); if(asl) asl.innerHTML=sh;
   let list=pays.slice().reverse(); if(search) list=list.filter(p=>p.code.includes(search)); if(filt!=='All') list=list.filter(p=>p.status==filt); let h=''; list.forEach(p=>{ let perDriver=calcDues(p.driver); let daily=getDaily(p.driver); h+='<div class="card" style="border:2px solid #25D366"><b>'+p.label+'</b><br>KES '+p.amount+' • '+p.code+' • '+(p.method||'MPESA')+'<br>'+p.date+' '+p.time+' • '+p.status+'<br><span style="color:#1976d2">Wallet: KES '+perDriver.extra+' • Old Dues: KES '+perDriver.dues+' • TOTAL OWE NOW: KES '+perDriver.totalOwe+'</span><br>'+(p.status=='Pending'?'<button onclick="approve(\''+p._key+'\')">✅ APPROVE</button><button class="red" onclick="reject(\''+p._key+'\')">❌ REJECT</button>':'')+'<button class="waBtn" onclick="whatsAppConfirmByKey(\''+p._key+'\')">💬 SEND WHATSAPP</button><button class="red" onclick="deletePay(\''+p._key+'\')">🗑️ DELETE</button></div>'; }); if(!list.length) h='<p>No payments found.</p>'; let al=document.getElementById('adminList'); if(al) al.innerHTML=h;
   let alerts=cars.filter(c=>{ let a=daysLeft(c.insurance); let b=daysLeft(c.inspection); return (a!==null&&a<=7)||(b!==null&&b<=7); }); document.getElementById('expiryAlert').innerHTML=alerts.length?'<div class="card warn"><b>⚠️ EXPIRY ALERT:</b> '+alerts.length+' car(s) expiring in 7 days or less.</div>':'<div class="card green">✅ No car expiring soon.</div>';
+  renderAdminCalendar();
 }
 function whatsAppConfirmByKey(k){ let p=pays.find(x=>x._key==k); if(!p) return; whatsAppConfirm(p); }
 function approve(k){ let p=pays.find(x=>x._key==k); if(!confirm('Approve '+p.label+' - KES '+p.amount+' Code '+p.code+' ?')) return; db.ref('vincent_pays/'+k+'/status').set('Approved').then(()=>{ setTimeout(()=>{ if(confirm('Approved! Send WhatsApp to '+p.label+'?')){ whatsAppConfirm(p); } },300); }); }
